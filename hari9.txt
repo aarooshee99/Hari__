@@ -1,0 +1,31 @@
+function aggressiveOverride() {
+  const eventsToOverride = ['paste', 'blur', 'focus', 'copy', 'cut'];
+
+  const blockingHandler = function(e) {
+    e.stopImmediatePropagation();
+    e.preventDefault();
+  };
+
+  const elements = document.querySelectorAll('input, textarea, body');
+  
+  elements.forEach(el => {
+    eventsToOverride.forEach(event => {
+      el['on' + event] = null;
+      el.addEventListener(event, blockingHandler, true);
+    });
+  });
+
+  eventsToOverride.forEach(event => {
+      window['on' + event] = null;
+      window.addEventListener(event, blockingHandler, true);
+  });
+}
+
+aggressiveOverride();
+
+const observer = new MutationObserver(() => {
+  aggressiveOverride();
+});
+
+observer.observe(document.body, { childList: true, subtree: true, attributes: true });
+      
